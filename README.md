@@ -32,7 +32,6 @@ Spring Boot kursunda öğrendiklerimi uyguladığım örnek proje. Kurs boyunca 
 | springdoc-openapi 3.0.1              | Swagger UI ile API dokümantasyonu              |
 | Spring Boot DevTools                 | Geliştirme sırasında otomatik yeniden başlatma |
 | Maven                                | Derleme ve bağımlılık yönetimi                 |
-| IntelliJ IDEA (Community)            | Geliştirme ortamı                              |
 
 ## Proje Yapısı
 
