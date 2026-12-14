@@ -6,7 +6,12 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dao.InstructorRepository;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorDetailRequest;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorRequest;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Instructor;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.InstructorDetail;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class InstructorServiceImpl implements InstructorService {
@@ -34,8 +39,57 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     @Override
-    public Instructor save(Instructor instructor) {
+    public Instructor save(InstructorRequest request) {
+
+        Instructor instructor = new Instructor(
+                request.getFirstName(),
+                request.getLastName(),
+                request.getEmail());
+
+        if (request.getInstructorDetail() != null) {
+
+            InstructorDetailRequest detailRequest = request.getInstructorDetail();
+
+            InstructorDetail detail = new InstructorDetail();
+
+            detail.setYoutubeChannel(detailRequest.getYoutubeChannel());
+            detail.setHobby(detailRequest.getHobby());
+
+            instructor.setInstructorDetail(detail);
+            detail.setInstructor(instructor);
+        }
+
         return instructorRepository.save(instructor);
+    }
+
+    @Override
+    @Transactional
+    public Instructor update(int id, InstructorRequest request) {
+
+        Instructor instructor = instructorRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Instructor not found: " + id));
+
+        instructor.setFirstName(request.getFirstName());
+        instructor.setLastName(request.getLastName());
+        instructor.setEmail(request.getEmail());
+
+        if (request.getInstructorDetail() != null) {
+
+            InstructorDetailRequest detailRequest = request.getInstructorDetail();
+
+            InstructorDetail detail = instructor.getInstructorDetail();
+
+            if (detail == null) {
+                detail = new InstructorDetail();
+                detail.setInstructor(instructor);
+                instructor.setInstructorDetail(detail);
+            }
+
+            detail.setYoutubeChannel(detailRequest.getYoutubeChannel());
+            detail.setHobby(detailRequest.getHobby());
+        }
+
+        return instructor;
     }
 
     @Override

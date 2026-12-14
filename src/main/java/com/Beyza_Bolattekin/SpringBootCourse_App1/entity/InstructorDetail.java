@@ -1,16 +1,19 @@
 package com.Beyza_Bolattekin.SpringBootCourse_App1.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+
+@JsonIdentityInfo(generator = ObjectIdGenerators.PropertyGenerator.class, property = "id")
 
 @Table(name = "instructor_detail")
 @Entity
@@ -27,8 +30,8 @@ public class InstructorDetail {
     @Column(name = "hobby")
     private String hobby;
 
-    @JsonIgnore
-    @OneToOne(mappedBy = "instructorDetail", cascade = { CascadeType.MERGE, CascadeType.DETACH, CascadeType.REFRESH,
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "instructorDetail", cascade = { CascadeType.MERGE, CascadeType.DETACH,
+            CascadeType.REFRESH,
             CascadeType.PERSIST })
     private Instructor instructor;
 

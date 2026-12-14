@@ -5,7 +5,6 @@ import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dao.InstructorDetailRepository;
-import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Instructor;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.InstructorDetail;
 
 @Service
@@ -13,8 +12,8 @@ public class InstructorDetailServiceImpl implements InstructorDetailService {
 
     private InstructorDetailRepository instructorDetailRepository;
 
-    InstructorDetailServiceImpl(InstructorDetailRepository theinstructorDetailRepository) {
-        instructorDetailRepository = theinstructorDetailRepository;
+    InstructorDetailServiceImpl(InstructorDetailRepository theInstructorDetailRepository) {
+        instructorDetailRepository = theInstructorDetailRepository;
     }
 
     @Override

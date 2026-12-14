@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorRequest;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Instructor;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.service.InstructorService;
 
@@ -37,17 +38,23 @@ public class InstructorController {
         return ResponseEntity.ok(instructor);
     }
 
-    @PostMapping("/add")
-    public ResponseEntity<Instructor> save(@RequestBody Instructor instructor) {
-        instructor.setId(0);
-        Instructor saved = instructorService.save(instructor);
+    @PostMapping("/")
+    public ResponseEntity<Instructor> save(
+            @RequestBody InstructorRequest request) {
+
+        Instructor saved = instructorService.save(request);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Instructor> update(@PathVariable int id, @RequestBody Instructor instructor) {
-        instructor.setId(id);
-        return ResponseEntity.ok(instructorService.save(instructor));
+    public ResponseEntity<Instructor> update(
+            @PathVariable int id,
+            @RequestBody InstructorRequest request) {
+
+        Instructor updated = instructorService.update(id, request);
+
+        return ResponseEntity.ok(updated);
     }
 
     @DeleteMapping("/{id}")
