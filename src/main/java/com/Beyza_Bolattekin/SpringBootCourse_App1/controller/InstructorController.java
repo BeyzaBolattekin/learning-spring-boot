@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorRequest;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorResponse;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Instructor;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.service.InstructorService;
 
@@ -61,6 +62,11 @@ public class InstructorController {
     public ResponseEntity<Void> delete(@PathVariable int id) {
         instructorService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/{id}/details")
+    public InstructorResponse getInstructorWithDetailAndCourses(@PathVariable int id) {
+        return instructorService.getWithCourses(id);
     }
 
 }

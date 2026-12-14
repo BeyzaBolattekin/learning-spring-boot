@@ -3,11 +3,15 @@ package com.Beyza_Bolattekin.SpringBootCourse_App1.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dao.InstructorRepository;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.CourseSummary;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorDetailRequest;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorRequest;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorResponse;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Instructor;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.InstructorDetail;
 
@@ -90,6 +94,25 @@ public class InstructorServiceImpl implements InstructorService {
         }
 
         return instructor;
+    }
+
+    @Transactional
+    public InstructorResponse getWithCourses(int id) {
+        Instructor i = instructorRepository.findWithDetailAndCourses(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Instructor bulunamadı: " + id));
+
+        InstructorDetail d = i.getInstructorDetail();
+
+        List<CourseSummary> courses = i.getCourses().stream()
+                .map(c -> new CourseSummary(c.getId(), c.getTitle()))
+                .toList();
+
+        return new InstructorResponse(
+                i.getId(), i.getFirstName(), i.getLastName(),
+                d == null ? null : d.getHobby(),
+                d == null ? null : d.getYoutubeChannel(),
+                courses);
     }
 
     @Override
