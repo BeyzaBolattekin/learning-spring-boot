@@ -3,13 +3,14 @@ package com.Beyza_Bolattekin.SpringBootCourse_App1.service;
 import java.util.List;
 
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.CourseRequest;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.CourseResponse;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Course;
 
 public interface CourseService {
 
-    Course findById(int id);
+    CourseResponse findById(int id);
 
-    List<Course> findAll();
+    List<CourseResponse> findAll();
 
     void deleteById(int id);
 

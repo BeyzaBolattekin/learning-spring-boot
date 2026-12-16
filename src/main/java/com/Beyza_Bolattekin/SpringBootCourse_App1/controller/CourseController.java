@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.CourseRequest;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.CourseResponse;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Course;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.service.CourseService;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -28,15 +29,14 @@ public class CourseController {
         this.courseService = courseService;
     }
 
-    @GetMapping("/")
-    public List<Course> findAll() {
+    @GetMapping("/courses")
+    public List<CourseResponse> findAll() {
         return courseService.findAll();
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Course> findById(@PathVariable int id) {
-        Course course = courseService.findById(id);
-        return ResponseEntity.ok(course);
+    @GetMapping("/courses/{id}")
+    public CourseResponse findById(@PathVariable int id) {
+        return courseService.findById(id);
     }
 
     @PostMapping("/")

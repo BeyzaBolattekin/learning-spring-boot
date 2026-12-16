@@ -1,13 +1,17 @@
 package com.Beyza_Bolattekin.SpringBootCourse_App1.service;
 
 import java.util.List;
-import java.util.Optional;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dao.CourseRepository;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dao.InstructorRepository;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.CourseRequest;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.CourseResponse;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorSummary;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.ReviewResponse;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Course;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Instructor;
 
@@ -25,25 +29,6 @@ public class CourseServiceImpl implements CourseService {
 
         this.courseRepository = courseRepository;
         this.instructorRepository = instructorRepository;
-    }
-
-    @Override
-    public Course findById(int id) {
-        Optional<Course> dbCourse = courseRepository.findById(id);
-        Course tempCourse = null;
-        if (dbCourse.isPresent()) {
-            tempCourse = dbCourse.get();
-        } else {
-            throw new RuntimeException("no Course found due to given id" + id);
-        }
-
-        return tempCourse;
-
-    }
-
-    @Override
-    public List<Course> findAll() {
-        return courseRepository.findAll();
     }
 
     @Override
@@ -95,6 +80,34 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public List<Course> findByInstructorId(int instructorId) {
         return courseRepository.findByInstructor_Id(instructorId);
+    }
+
+    @Transactional
+    public List<CourseResponse> findAll() {
+        return courseRepository.findAllWithInstructorAndReviews().stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    @Transactional
+    public CourseResponse findById(int id) {
+        return courseRepository.findByIdWithDetails(id)
+                .map(this::toResponse)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Kurs bulunamadı: " + id));
+    }
+
+    private CourseResponse toResponse(Course c) {
+        Instructor i = c.getInstructor();
+
+        InstructorSummary instructor = i == null ? null
+                : new InstructorSummary(i.getId(), i.getFirstName(), i.getLastName());
+
+        List<ReviewResponse> reviews = c.getReviews().stream()
+                .map(r -> new ReviewResponse(r.getId(), r.getComment()))
+                .toList();
+
+        return new CourseResponse(c.getId(), c.getTitle(), instructor, reviews);
     }
 
 }

@@ -7,11 +7,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.Beyza_Bolattekin.SpringBootCourse_App1.dao.CourseRepository;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dao.InstructorRepository;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.CourseSummary;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorDetailRequest;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorRequest;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.dtos.InstructorResponse;
+import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Course;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.Instructor;
 import com.Beyza_Bolattekin.SpringBootCourse_App1.entity.InstructorDetail;
 
@@ -20,9 +22,12 @@ import jakarta.transaction.Transactional;
 @Service
 public class InstructorServiceImpl implements InstructorService {
     private InstructorRepository instructorRepository;
+    private CourseRepository courseRepository;
 
-    InstructorServiceImpl(InstructorRepository theInstructorRepository) {
+    InstructorServiceImpl(InstructorRepository theInstructorRepository, CourseRepository theCourseRepository) {
         instructorRepository = theInstructorRepository;
+        courseRepository = theCourseRepository;
+
     }
 
     @Override
@@ -116,7 +121,17 @@ public class InstructorServiceImpl implements InstructorService {
     }
 
     @Override
+    @Transactional
     public void deleteById(int id) {
-        instructorRepository.deleteById(id);
+        Instructor instructor = instructorRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "no instructor by given id: " + id));
+
+        List<Course> courses = courseRepository.findByInstructor_Id(id);
+        for (Course course : courses) {
+            course.setInstructor(null);
+        }
+
+        instructorRepository.delete(instructor);
     }
 }
